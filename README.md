@@ -853,6 +853,6 @@ Each case goes only to the doctor the nurse chose. The nurse can change the doct
 
 **BIS586 Mini Project · Group 10** · Guide: Prof. Krupesha · RV Institute of Technology and Management
 
-Aditya S , Varsha Madyalkar , Jagan Sai K , M Jaiswaroop
+Aditya S , Jagan Sai K , M Jaiswaroop
 
 </div>
