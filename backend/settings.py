@@ -2,6 +2,7 @@ import os
 DB_URL = os.getenv("DB_URL", "postgresql+psycopg://dr:drpass@127.0.0.1:5433/drdb")
 MINIO = dict(endpoint=os.getenv("MINIO_ENDPOINT", "localhost:9000"),
              access_key="minioadmin", secret_key="minioadmin", secure=False)
+MINIO_PUBLIC = os.getenv("MINIO_PUBLIC_ENDPOINT", MINIO["endpoint"])  # address the browser uses for image links
 JWT_SECRET = os.getenv("JWT_SECRET", "dev-only-secret-change-me-before-any-real-use-0123456789")
 JWT_SECRET_OLD = os.getenv("JWT_SECRET_OLD", "")      # set only during a rotation  
 DEMO_OTP = os.getenv("DEMO_OTP", "123456")      # replaced by SMS in a real deployment

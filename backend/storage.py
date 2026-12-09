@@ -1,8 +1,11 @@
 import io, datetime as dt
 from minio import Minio
-from settings import MINIO
+from settings import MINIO, MINIO_PUBLIC
 
 cli = Minio(**MINIO)
+cli = Minio(**MINIO)
+pub = Minio(MINIO_PUBLIC, access_key=MINIO["access_key"], secret_key=MINIO["secret_key"],
+            secure=MINIO["secure"], region="us-east-1")   # only used to sign links, no network call
 def init():
     for b in ("fundus", "heatmaps"):
         if not cli.bucket_exists(b): cli.make_bucket(b)
@@ -17,7 +20,7 @@ def get(bucket, key) -> bytes:
         r.close(); r.release_conn()
         
 def url(bucket, key):
-    return cli.presigned_get_object(bucket, key, expires=dt.timedelta(minutes=15))
+    return pub.presigned_get_object(bucket, key, expires=dt.timedelta(minutes=15))
 
 def remove(bucket, key):
     """Delete one object. MinIO does not complain if it is already gone, so this is safe to repeat."""

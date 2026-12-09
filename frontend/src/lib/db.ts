@@ -53,6 +53,8 @@ export type Screening = {
   syncedAt?: string;
   syncError?: string;
   syncAttempts?: number;
+  clientId?: string;
+  serverChecksum?: { right?: string; left?: string };
 };
 export type Db = { patients: Patient[]; screenings: Screening[] };
 
@@ -132,10 +134,6 @@ export function findDuplicates(db: Db, x: { name: string; dob: string; mobile: s
   );
 }
 
-export type ServerPatient = {
-  id: string; name: string; dob: string; gender: string; mobile: string;
-  history?: string; verified: boolean; created_at?: string; registered_by?: string;
-};
 export const toPatient = (x: ServerPatient): Patient => ({
   id: x.id, name: x.name, dob: x.dob, gender: x.gender, mobile: x.mobile, history: x.history ?? "",
   registeredAt: x.created_at ?? new Date().toISOString(), registeredBy: x.registered_by ?? "", verified: x.verified, consent: true,
@@ -378,7 +376,7 @@ export function fromPatientView(x: PatientView, patientId: string): Screening {
 }
 
 /** Local changes that have not been uploaded always win. Synced local records only take the server-owned fields. */
-export function mergeServerScreenings(list: Screening[], role: "nurse" | "doctor" | "patient") {
+export function mergeServerScreenings(list: Screening[], role: "nurse" | "doctor" | "patient" | "admin") {
   mutate((db) => {
     const out: Screening[] = [];
     const used = new Set<Screening>();
@@ -442,7 +440,7 @@ export async function syncScreening(id: string, opts: { fail?: boolean } = {}): 
         s[eye] = e.state;                                     // the server's quality gate has the final say
         const q = qualityFromServer(e, s.syncedAt!);
         if (q) s.quality = { ...s.quality, [eye]: q };
-        if (e.original_sha256) s.serverChecksum[eye] = e.original_sha256;
+        if (e.original_sha256) (s.serverChecksum ??= {})[eye] = e.original_sha256;
       }
       if (r.sent_to_doctor) { s.sentToDoctor = r.sent_to_doctor; s.doctorReview = r.doctor_review ?? "pending"; s.ai = r.ai_state ?? "queued"; }
       else { delete s.sentToDoctor; delete s.doctorReview; delete s.ai; }

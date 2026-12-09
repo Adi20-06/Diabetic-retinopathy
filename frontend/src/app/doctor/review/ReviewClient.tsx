@@ -73,7 +73,11 @@ export default function ReviewClient() {
       <div className="grid gap-6 xl:grid-cols-[1fr_420px]">
         <Card>
           <h2 className="mb-4 font-display text-xl font-semibold text-deep">{LABEL[eye]}</h2>
-          <GradcamViewer imageKey={img.processingKey} imageUrl={img.url} heatUrl={img.heatmapUrl} seed={`${img.checksum}${eye}`} />
+          {img ? (
+  <GradcamViewer imageKey={img.processingKey} imageUrl={img.url} heatUrl={img.heatmapUrl} seed={`${img.checksum}${eye}`} />
+) : (
+  <p className="text-sm text-muted">No image available for this eye.</p>
+)}
         </Card>
 
         <div className="flex flex-col gap-6">

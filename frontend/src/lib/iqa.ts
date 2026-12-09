@@ -57,7 +57,7 @@ export type IqaOutcome = { score: number; gradable: boolean; checks: IqaCheckRes
 export function assessBitmap(bmp: ImageBitmap): IqaOutcome {
   const { data } = toSquare(bmp);
   const g = new Uint8Array(N * N);
-  let mask = new Uint8Array(N * N);
+  let mask: Uint8Array = new Uint8Array(N * N);
   for (let i = 0; i < N * N; i++) {
     const r = data[i * 4], gg = data[i * 4 + 1], b = data[i * 4 + 2];
     g[i] = gg;
